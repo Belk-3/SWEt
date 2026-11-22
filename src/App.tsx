@@ -6,8 +6,8 @@ import ResultPanel, { type SimulateFailure } from '@/components/ResultPanel';
 import { canBook, type CanBookResult } from '@/lib/canBook';
 import { hhmmToMinutes, minutesToHHMM, type Interval } from '@/lib/time';
 import { previewCandidate } from '@/lib/preview';
-import { toReasonCode } from '@/lib/reasonCode';
 import { explainAvailability, type ExplainSource } from '@/lib/explain/explainService';
+import { buildExplainInput } from '@/lib/explain/buildInput';
 import type { MockOptions } from '@/lib/explain/mockAdapter';
 
 const ROOM_NAME = 'Room B-204 · Lab · 30 seats';
@@ -88,13 +88,7 @@ export default function App() {
     try {
       const opts: MockOptions = simulateFailure === 'none' ? {} : { mode: simulateFailure };
       const r = await explainAvailability(
-        {
-          roomLabel: ROOM_NAME,
-          start: minutesToHHMM(startMin ?? 0),
-          end: minutesToHHMM(endMin ?? 0),
-          isAvailable: result.available,
-          reasonCode: toReasonCode(result),
-        },
+        buildExplainInput(ROOM_NAME, startStr, endStr, startMin, endMin, result),
         undefined,
         3000,
         opts

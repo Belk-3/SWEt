@@ -4,6 +4,7 @@ import { canBook } from './lib/canBook';
 import { toReasonCode } from './lib/reasonCode';
 import { validateInput } from './lib/explain/contract';
 import { explainAvailability } from './lib/explain/explainService';
+import { buildExplainInput } from './lib/explain/buildInput';
 import { minutesToHHMM, hhmmToMinutes } from './lib/time';
 import type { ReasonCode } from './lib/reasonCode';
 
@@ -29,18 +30,16 @@ describe('F-24:00 — valid slot ending at 24:00 (regression, fixed)', () => {
   });
 });
 
-describe('F-INVENTED — unparseable start becomes "00:00"', () => {
-  it('App passes minutesToHHMM(startMin ?? 0), so the explanation mentions a time the user never entered', async () => {
+// A5 / M2 (risk R6): App now builds the input with buildExplainInput, which keeps what the user typed.
+describe('F-INVENTED — unparseable start no longer becomes "00:00" (regression, fixed)', () => {
+  it('the explanation only mentions what the user entered', async () => {
     const startMin = hhmmToMinutes('ab:cd'); // null
     expect(startMin).toBeNull();
-    const out = await explainAvailability({
-      roomLabel: 'Room B-204',
-      start: minutesToHHMM(startMin ?? 0), // same expression as App.tsx handleExplain
-      end: '12:00',
-      isAvailable: false,
-      reasonCode: 'INVALID_TIME',
-    });
-    expect(out.explanation).toContain('00:00');
+    const result = { available: false, reasons: ['Start time must be in HH:MM format.'], codes: ['INVALID_TIME' as const] };
+    const out = await explainAvailability(buildExplainInput('Room B-204', 'ab:cd', '12:00', startMin, 720, result));
+    // the template legitimately says "within 00:00–24:00", so check the slot itself
+    expect(out.explanation).not.toContain('Check that 00:00 and');
+    expect(out.explanation).toContain('Check that ab:cd and 12:00');
   });
 });
 
