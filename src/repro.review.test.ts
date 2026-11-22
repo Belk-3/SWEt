@@ -7,8 +7,11 @@ import { explainAvailability } from './lib/explain/explainService';
 import { minutesToHHMM, hhmmToMinutes } from './lib/time';
 import type { ReasonCode } from './lib/reasonCode';
 
-describe('F-24:00 — valid slot ending at 24:00', () => {
-  it('canBook says available, but the explain contract rejects "24:00"', async () => {
+// A5 / M1 (risk R1): this test used to assert the *bug* (24:00 rejected -> fallback).
+// The bug was fixed in Practice 11, so the old assertion failed and kept the suite red.
+// It is now a regression test that guards the fixed behaviour (AC-2).
+describe('F-24:00 — valid slot ending at 24:00 (regression, fixed)', () => {
+  it('canBook says available and the explain contract accepts "24:00" (AI explanation, no fallback)', async () => {
     const r = canBook(1320, 1440, 540, false, [[600, 660]]);
     expect(r.available).toBe(true);
     const input = {
@@ -19,9 +22,10 @@ describe('F-24:00 — valid slot ending at 24:00', () => {
       reasonCode: toReasonCode(r),
     };
     expect(input.end).toBe('24:00');
-    expect(validateInput(input).length).toBeGreaterThan(0); // rejected
+    expect(validateInput(input)).toEqual([]); // accepted
     const out = await explainAvailability(input);
-    expect(out.source).toBe('fallback'); // always "Fallback explanation" for a valid slot
+    expect(out.source).toBe('llm');
+    expect(out.explanation).toContain('22:00 to 24:00');
   });
 });
 
