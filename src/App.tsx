@@ -32,7 +32,7 @@ function evaluateBooking(
     if (startMin === null) reasons.push('Start time must be in HH:MM format.');
     if (endMin === null) reasons.push('End time must be in HH:MM format.');
     if (nowMin === null) reasons.push('Simulated current time must be in HH:MM format.');
-    return { available: false, reasons };
+    return { available: false, reasons, codes: reasons.map(() => 'INVALID_TIME' as const) };
   }
   return canBook(startMin, endMin, nowMin, blocked, EXISTING);
 }

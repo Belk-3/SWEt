@@ -6,7 +6,7 @@ const EXISTING: Interval[] = [[600, 660]];
 
 describe('canBook', () => {
   it('allows a valid future booking', () => {
-    expect(canBook(660, 720, 540, false, EXISTING)).toEqual({ available: true, reasons: [] });
+    expect(canBook(660, 720, 540, false, EXISTING)).toEqual({ available: true, reasons: [], codes: [] });
   });
 
   it('rejects a start time in the past', () => {

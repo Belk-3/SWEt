@@ -1,8 +1,11 @@
 import type { Interval } from './time';
+import type { RuleCode } from './reasonCode';
 
 export interface CanBookResult {
   available: boolean;
   reasons: string[];
+  /** One machine-readable code per reason, in the same order as `reasons`. */
+  codes: RuleCode[];
 }
 
 function pad(n: number): string {
@@ -22,19 +25,24 @@ export function canBook(
   existing: readonly Interval[]
 ): CanBookResult {
   const reasons: string[] = [];
+  const codes: RuleCode[] = [];
+  const add = (code: RuleCode, message: string) => {
+    codes.push(code);
+    reasons.push(message);
+  };
 
   // AC1: integer bounds and ordering
   if (!Number.isInteger(start) || !Number.isInteger(end)) {
-    reasons.push('Start and end times must be whole minutes.');
+    add('INVALID_TIME', 'Start and end times must be whole minutes.');
   }
   if (Number.isInteger(start) && (start < 0 || start > 1440)) {
-    reasons.push('Start must be between 00:00 and 24:00.');
+    add('INVALID_TIME', 'Start must be between 00:00 and 24:00.');
   }
   if (Number.isInteger(end) && (end < 0 || end > 1440)) {
-    reasons.push('End must be between 00:00 and 24:00.');
+    add('INVALID_TIME', 'End must be between 00:00 and 24:00.');
   }
   if (Number.isInteger(start) && Number.isInteger(end) && start >= end) {
-    reasons.push('End must be after start.');
+    add('INVALID_TIME', 'End must be after start.');
   }
   if (
     Number.isInteger(start) &&
@@ -48,32 +56,32 @@ export function canBook(
     if (start <= now) {
       const nowStr = pad(now);
       if (start === now) {
-        reasons.push(`Start must be after the current time ${nowStr} (start equal to now is not allowed).`);
+        add('PAST_TIME', `Start must be after the current time ${nowStr} (start equal to now is not allowed).`);
       } else {
-        reasons.push(`Start must be after the current time ${nowStr}.`);
+        add('PAST_TIME', `Start must be after the current time ${nowStr}.`);
       }
     }
 
     // AC2: duration
     const duration = end - start;
     if (duration > 120) {
-      reasons.push(`Maximum duration is 120 minutes — you selected ${duration}.`);
+      add('TOO_LONG', `Maximum duration is 120 minutes — you selected ${duration}.`);
     }
   }
 
   // AC3: blocked
   if (blocked) {
-    reasons.push('Room is blocked (maintenance).');
+    add('BLOCKED', 'Room is blocked (maintenance).');
   }
 
   // AC4: overlap
   if (Number.isInteger(start) && Number.isInteger(end) && end > start) {
     for (const [bStart, bEnd] of existing) {
       if (start < bEnd && bStart < end) {
-        reasons.push(`Overlaps booking ${fmtRange(bStart, bEnd)}.`);
+        add('OVERLAP', `Overlaps booking ${fmtRange(bStart, bEnd)}.`);
       }
     }
   }
 
-  return { available: reasons.length === 0, reasons };
+  return { available: reasons.length === 0, reasons, codes };
 }
