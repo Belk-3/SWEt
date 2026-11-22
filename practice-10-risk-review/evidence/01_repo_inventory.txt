@@ -1,0 +1,39 @@
+### grep supabase in src
+(no usages)
+### npm audit --omit=dev
+ws: Memory exhaustion DoS from tiny fragments and data chunks - https://github.com/advisories/GHSA-96hv-2xvq-fx4p
+fix available via `npm audit fix`
+node_modules/ws
+
+1 high severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+### npm audit (all)
+node_modules/yaml
+
+14 vulnerabilities (1 low, 4 moderate, 9 high)
+
+To address all issues, run:
+  npm audit fix
+### README
+ls: cannot access 'README*': No such file or directory
+### format script
+(none)
+### CI / hooks
+ls: cannot access '.github': No such file or directory
+ls: cannot access '.husky': No such file or directory
+### .env.example
+ls: cannot access '.env*': No such file or directory
+### AGENTS.md diff root vs src
+23c23
+< - Never claim tests passed without running them.
+---
+> - Never claim tests passed without running them.
+\ No newline at end of file
+### npm ls ws --omit=dev
+vite-react-typescript-starter@0.0.0 C:\Users\User\Docs\mlINzphY\FrKBTU\3year1stPage\CSCI2208 Software Engineering\Practices\Practice 10 - Risk Review\work\smart-campus
+`-- @supabase/supabase-js@2.57.4
+  `-- @supabase/realtime-js@2.15.5
+    `-- ws@8.18.3
+

@@ -1,0 +1,27 @@
+--- ../App.before.tsx	2026-11-12 16:10:45.588366700 +0500
++++ src/App.tsx	2026-11-12 16:10:45.699368300 +0500
+@@ -5,6 +5,7 @@
+ import ResultPanel from '@/components/ResultPanel';
+ import { canBook, type CanBookResult } from '@/lib/canBook';
+ import { hhmmToMinutes, minutesToHHMM, type Interval } from '@/lib/time';
++import { previewCandidate } from '@/lib/preview';
+ 
+ const ROOM_NAME = 'Room B-204 · Lab · 30 seats';
+ 
+@@ -45,12 +46,10 @@
+   const endMin = useMemo(() => hhmmToMinutes(endStr), [endStr]);
+   const nowMin = useMemo(() => hhmmToMinutes(nowStr), [nowStr]);
+ 
+-  const candidate = useMemo(() => {
+-    if (startMin === null || endMin === null || endMin <= startMin) return null;
+-    // valid preview = would currently pass (ignoring inputs being well-formed already handled)
+-    const probe = canBook(startMin, endMin, nowMin ?? 540, blocked, EXISTING);
+-    return { start: startMin, end: endMin, valid: probe.available };
+-  }, [startMin, endMin, nowMin, blocked]);
++  const candidate = useMemo(
++    () => previewCandidate(startMin, endMin, nowMin, blocked, EXISTING),
++    [startMin, endMin, nowMin, blocked]
++  );
+ 
+   const slotLabel =
+     startMin !== null && endMin !== null
