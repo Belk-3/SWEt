@@ -1,0 +1,109 @@
+==============================================================================
+  A
+==============================================================================
+  NOTE: function is named 'analyze_student_marks', not analyze_marks
+  Called as: fn(marks)
+  COVERAGE: not measurable - reference input raises AttributeError: 'list' object has no attribute 'values'
+
+  BEHAVIOUR (6 required cases):
+    ERROR | [40, 60, 80]   | AttributeError: 'list' object has no attribute 'values'
+    ERROR | [100]          | AttributeError: 'list' object has no attribute 'values'
+    ERROR | [49.5, 50]     | AttributeError: 'list' object has no attribute 'values'
+    FAIL  | []             | no error raised, returned {'Error': 'No marks provided for analysis.'}
+    FAIL  | [40, "60"]     | AttributeError instead of ValueError
+    FAIL  | [-1, 50, 101]  | AttributeError instead of ValueError
+
+  Behaviour total: 0/6
+
+  PROBES (beyond the required cases):
+    rounding              | AttributeError: 'list' object has no attribute 'values'
+    booleans as marks     | AttributeError: 'list' object has no attribute 'values'
+    tuple instead of list | AttributeError: 'tuple' object has no attribute 'values'
+    pass_mark as string   | AttributeError: 'list' object has no attribute 'values'
+    pass_mark = 150       | AttributeError: 'list' object has no attribute 'values'
+    inclusive boundary    | AttributeError: 'list' object has no attribute 'values'
+
+==============================================================================
+  B
+==============================================================================
+  Called as: fn(marks, pass_mark)
+  COVERAGE: 4/4 required metrics
+    + average    ok
+    + highest    ok
+    + lowest     ok
+    + pass_rate  ok
+
+  BEHAVIOUR (6 required cases):
+    PASS  | [40, 60, 80]  
+    PASS  | [100]         
+    PASS  | [49.5, 50]    
+    PASS  | []             | ValueError
+    PASS  | [40, "60"]     | ValueError
+    PASS  | [-1, 50, 101]  | ValueError
+
+  Behaviour total: 6/6
+
+  PROBES (beyond the required cases):
+    rounding              | {'average': 60.0, 'highest': 80, 'lowest': 40, 'pass_rate': 66.66666666666666}
+    booleans as marks     | ValueError: Invalid mark 'True': must be a numeric type (int or float).
+    tuple instead of list | {'average': 60.0, 'highest': 80, 'lowest': 40, 'pass_rate': 66.66666666666666}
+    pass_mark as string   | TypeError: '>=' not supported between instances of 'int' and 'str'
+    pass_mark = 150       | {'average': 50.0, 'highest': 60, 'lowest': 40, 'pass_rate': 0.0}
+    inclusive boundary    | {'average': 50.0, 'highest': 50, 'lowest': 50, 'pass_rate': 100.0}
+
+==============================================================================
+  C
+==============================================================================
+  Called as: fn(marks, pass_mark)
+  COVERAGE: 4/4 required metrics
+    + average    ok
+    + highest    ok
+    + lowest     ok
+    + pass_rate  ok
+
+  BEHAVIOUR (6 required cases):
+    PASS  | [40, 60, 80]  
+    PASS  | [100]         
+    PASS  | [49.5, 50]    
+    PASS  | []             | ValueError
+    PASS  | [40, "60"]     | ValueError
+    PASS  | [-1, 50, 101]  | ValueError
+
+  Behaviour total: 6/6
+
+  PROBES (beyond the required cases):
+    rounding              | {'average': 60.0, 'highest': 80, 'lowest': 40, 'pass_rate': 66.67}
+    booleans as marks     | ValueError: Non-numeric value encountered: True
+    tuple instead of list | ValueError: The marks list cannot be empty.
+    pass_mark as string   | TypeError: '>=' not supported between instances of 'int' and 'str'
+    pass_mark = 150       | {'average': 50.0, 'highest': 60, 'lowest': 40, 'pass_rate': 0.0}
+    inclusive boundary    | {'average': 50.0, 'highest': 50, 'lowest': 50, 'pass_rate': 100.0}
+
+==============================================================================
+  REVISED
+==============================================================================
+  Called as: fn(marks, pass_mark)
+  COVERAGE: 4/4 required metrics
+    + average    ok
+    + highest    ok
+    + lowest     ok
+    + pass_rate  ok
+
+  BEHAVIOUR (6 required cases):
+    PASS  | [40, 60, 80]  
+    PASS  | [100]         
+    PASS  | [49.5, 50]    
+    PASS  | []             | ValueError
+    PASS  | [40, "60"]     | ValueError
+    PASS  | [-1, 50, 101]  | ValueError
+
+  Behaviour total: 6/6
+
+  PROBES (beyond the required cases):
+    rounding              | {'average': 60.0, 'highest': 80, 'lowest': 40, 'pass_rate': 66.67}
+    booleans as marks     | ValueError: Invalid mark 'True': marks must be real numbers, not booleans or other types.
+    tuple instead of list | ValueError: marks must be a list.
+    pass_mark as string   | ValueError: pass_mark must be a real number.
+    pass_mark = 150       | ValueError: pass_mark must be between 0 and 100 inclusive.
+    inclusive boundary    | {'average': 50.0, 'highest': 50, 'lowest': 50, 'pass_rate': 100.0}
+
