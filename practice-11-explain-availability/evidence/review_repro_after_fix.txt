@@ -1,0 +1,27 @@
+
+ RUN  v5.1.0 work/final/project
+
+ ❯ src/repro.review.test.ts (6 tests | 1 failed) 21ms
+   ❯ F-24:00 — valid slot ending at 24:00 (1)
+     × canBook says available, but the explain contract rejects "24:00" 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/repro.review.test.ts > F-24:00 — valid slot ending at 24:00 > canBook says available, but the explain contract rejects "24:00"
+AssertionError: expected 0 to be greater than 0
+ ❯ src/repro.review.test.ts:22:41
+     20|     };
+     21|     expect(input.end).toBe('24:00');
+     22|     expect(validateInput(input).length).toBeGreaterThan(0); // rejected
+       |                                         ^
+     23|     const out = await explainAvailability(input);
+     24|     expect(out.source).toBe('fallback'); // always "Fallback explanati…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  15:24:49
+   Duration  708ms (import 34%, transform 32%, tests 22%, worker 12%)
+

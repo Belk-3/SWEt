@@ -1,0 +1,87 @@
+Bolt Agent response to 08_bolt_fix_prompt.txt. Copied from the Bolt chat, 19.11.2026. Bolt checkpoint: "Fix stale explanation race condition", Version 13 at Nov 19 3:21 PM.
+
+---
+Tests (62 passed), typecheck, and build pass. Lint still fails only on the pre-existing DAY_START issue, which I left untouched per your instruction.
+
+npm test
+✓ src/lib/explain/explainService.test.ts (7 tests) 55ms
+✓ src/lib/canBook.test.ts (20 tests) 9ms
+✓ src/lib/reasonCode.test.ts (12 tests) 5ms
+✓ src/lib/explain/contract.test.ts (17 tests) 6ms
+✓ src/lib/preview.test.ts (6 tests) 4ms
+Test Files  5 passed (5)
+     Tests  62 passed (62)
+
+npm run typecheck
+> tsc --noEmit -p tsconfig.app.json
+(no output — passed)
+
+npm run lint
+src/components/DayTimeline.tsx
+  9:7  error  'DAY_START' is assigned a value but never used  @typescript-eslint/no-unused-vars
+✖ 1 problem (1 error, 0 warnings)
+(exit 1)
+
+npm run build
+vite v7.3.7 building client environment for production...
+✓ 1575 modules transformed.
+dist/index.html                   0.98 kB │ gzip:  0.48 kB
+dist/assets/index-mWpSTPMP.css   21.58 kB │ gzip:  4.59 kB
+dist/assets/index-CcKkao-t.js   164.77 kB │ gzip: 53.05 kB
+✓ built in 1.79s
+
+Diffs of every changed file
+
+src/lib/explain/contract.ts
+-const HH_MM = /^([01]?\d|2[0-3]):[0-5]\d$/;
++const HH_MM = /^([01]?\d|2[0-3]):[0-5]\d$|^24:00$/;
+
+src/App.tsx
+-import { useEffect, useMemo, useState } from 'react';
++import { useEffect, useMemo, useRef, useState } from 'react';
+
+   const [simulateFailure, setSimulateFailure] = useState<SimulateFailure>('none');
++  const explainReqId = useRef(0);
+
+   // Clear the explanation whenever any input changes.
+   useEffect(() => {
++    explainReqId.current += 1;
+     setExplanation(null);
+     setExplainSource(null);
++    setExplainLoading(false);
+   }, [startMin, endMin, nowMin, blocked]);
+
+   async function handleExplain() {
+     if (!result) return;
++    const reqId = (explainReqId.current += 1);
+     setExplainLoading(true);
+     try {
+       ...
++      if (explainReqId.current !== reqId) return;
+       setExplanation(r.explanation);
+       setExplainSource(r.source);
+     } finally {
++      if (explainReqId.current === reqId) setExplainLoading(false);
+-      setExplainLoading(false);
+     }
+   }
+
+src/lib/explain/contract.test.ts
++  it('accepts end 24:00', () => {
++    expect(validateInput({ ...GOOD, end: '24:00' })).toEqual([]);
++  });
++
++  it('rejects 24:01 and 25:00', () => {
++    expect(validateInput({ ...GOOD, end: '24:01' }).some((e) => e.field === 'end')).toBe(true);
++    expect(validateInput({ ...GOOD, start: '25:00' }).some((e) => e.field === 'start')).toBe(true);
++  });
+
+src/lib/explain/explainService.test.ts
++  it('returns llm source for a 23:00–24:00 available slot', async () => {
++    const r = await explainAvailability({ ...AVAILABLE_INPUT, start: '23:00', end: '24:00' });
++    expect(r.source).toBe('llm');
++    expect(r.explanation).toContain('23:00');
++    expect(r.explanation).toContain('24:00');
++  });
+
+Gate status: tests (62 passed), typecheck, and build pass. Lint fails on the single pre-existing DAY_START error in DayTimeline.tsx. The four-command gate is therefore still blocked by that pre-existing issue.

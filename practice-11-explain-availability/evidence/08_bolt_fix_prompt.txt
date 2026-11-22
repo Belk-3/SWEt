@@ -1,0 +1,7 @@
+Tool: Bolt.new (Bolt Agent, "Standard" mode). Sent 19.11.2026 after the review and UI tests.
+
+Follow AGENTS.md. Fix ONLY these two confirmed findings with minimal changes. Do not touch canBook.ts, time.ts, preview.ts, DayTimeline.tsx (leave the DAY_START lint issue alone), do not add dependencies, do not publish.
+Fix 1 (F-2, stale explanation race, App.tsx): I reproduced it in the preview: timeout mode, click "Explain availability", change start to 10:30 while it says "Explaining…" → status shows Unavailable 10:30–12:30 but the box later shows "…is available from 11:00 to 12:30". Fix: keep a request id in a useRef; increment it in the effect that clears the explanation on input change and at the start of handleExplain; after the await, only call setExplanation/setExplainSource/setExplainLoading if the id is still current. Also reset explainLoading to false when inputs change.
+Fix 2 (F-1, 24:00 rejected, contract.ts): canBook and time.ts accept end = 24:00 (1440), but HH_MM rejects "24:00", so a valid 23:00–24:00 slot always gets "Fallback explanation". Allow exactly "24:00" in the HH:MM check (nothing else above 23:59, e.g. "24:01" and "25:00" must still be rejected).
+Regression tests (add to the existing test files): validateInput accepts end "24:00"; rejects "24:01" and "25:00"; explainAvailability for 23:00–24:00 AVAILABLE returns source 'llm'.
+Then run npm test, npm run typecheck, npm run lint, npm run build and paste the real output, and show the diff of every changed file.

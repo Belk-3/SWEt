@@ -1,0 +1,50 @@
+Bolt Agent response to the implementation prompt (01_bolt_implementation_prompt.txt). Copied from the Bolt chat, 19.11.2026. Bolt checkpoint: "Add explanation feature to ResultPanel", Version 12 at Nov 19 2:59 PM.
+
+---
+All commands ran. Test, typecheck, and build pass. Lint still has the pre-existing DAY_START error only — nothing from my changes.
+
+Real command outputs
+
+npm test
+✓ src/lib/canBook.test.ts (20 tests) 18ms
+✓ src/lib/explain/contract.test.ts (15 tests) 6ms
+✓ src/lib/reasonCode.test.ts (12 tests) 6ms
+✓ src/lib/explain/explainService.test.ts (6 tests) 55ms
+✓ src/lib/preview.test.ts (6 tests) 4ms
+Test Files  5 passed (5)
+     Tests  59 passed (59)
+
+npm run typecheck
+> tsc --noEmit -p tsconfig.app.json
+(no output — passed)
+
+npm run lint
+src/components/DayTimeline.tsx
+  9:7  error  'DAY_START' is assigned a value but never used  @typescript-eslint/no-unused-vars
+✖ 1 problem (1 error, 0 warnings)
+(exit 1)
+
+npm run build
+vite v7.3.7 building client environment for production...
+✓ 1575 modules transformed.
+dist/index.html                   0.98 kB │ gzip:  0.48 kB
+dist/assets/index-mWpSTPMP.css   21.58 kB │ gzip:  4.59 kB
+dist/assets/index-De6RMtqi.js   164.65 kB │ gzip: 53.01 kB
+✓ built in 2.23s
+
+Changed files
+src/lib/reasonCode.ts                  New — pure toReasonCode(result) mapping a CanBookResult to one of 6 reason codes by priority.
+src/lib/reasonCode.test.ts             New — 12 tests covering each code and priority ordering.
+src/lib/explain/contract.ts            New — ExplainInput/ExplainOutput types, validateInput and validateOutput with HH:MM, length, sentence, and contradiction checks.
+src/lib/explain/contract.test.ts       New — 15 tests for input/output validation.
+src/lib/explain/prompt.ts              New — SYSTEM_PROMPT constant constraining the LLM to two sentences, supplied facts only, no status override.
+src/lib/explain/mockAdapter.ts         New — labeled mock adapter with deterministic templates per reason code and ok/error/timeout modes.
+src/lib/explain/explainService.ts      New — explainAvailability with timeout, input/output validation, and deterministic fallback on any failure.
+src/lib/explain/explainService.test.ts New — 6 tests covering success, error, timeout, invalid output, invalid input, and overlap template.
+src/components/ResultPanel.tsx         Added "Explain availability" button, explanation box labeled "AI-generated explanation (mock) — not a booking confirmation", fallback label, loading state, and a "Simulate AI failure" dev select. Status color and text above are unchanged.
+src/App.tsx                            Wired explanation state, handleExplain calling the service via toReasonCode + mock adapter, and an effect that clears the explanation on any input change.
+AGENTS.md                              Added "Explain availability feature" section: LLM only explains, canBook stays source of truth, mock-only/no browser secrets, validation + fallback.
+
+No changes to canBook.ts, time.ts, or preview.ts.
+
+Gate status: tests (59 passed), typecheck and build pass. Lint fails on the single pre-existing DAY_START issue in DayTimeline.tsx, unrelated to this feature. The four-command gate is therefore not fully green.
