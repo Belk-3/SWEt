@@ -1,0 +1,27 @@
+Act as a software engineering assistant. Implement the Smart Campus availability contract in this Bolt.new project (Vite + React + TypeScript). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
+
+CONTRACT (do not change it)
+- Inputs: start (HH:MM text), durationMinutes (whole number; it REPLACES the End time field), blocked (existing toggle), simulated now (existing field, default 09:00). Existing bookings stay exactly [10:00-11:00], read-only.
+- end = start + durationMinutes. Intervals are half-open: touching ends are not an overlap.
+- Outputs: available (boolean), reasonCode, visible message.
+- Reason codes, first failing rule wins: INVALID_INPUT (start not HH:MM, duration not a whole number, slot ends after 24:00) -> PAST_TIME (start <= now) -> INVALID_DURATION (duration <= 0 or > 120) -> BLOCKED -> OVERLAP; otherwise AVAILABLE.
+- INVALID_INPUT, PAST_TIME and INVALID_DURATION are shown as validation errors ("Invalid input"); BLOCKED and OVERLAP as "Unavailable".
+- AC1 start strictly after now. AC2 0 < duration <= 120. AC3 overlap -> unavailable. AC4 blocked -> unavailable. AC5 clear decision, existing bookings never change. AC6 understandable feedback for invalid input.
+
+STRUCTURE
+1. src/lib/validate.ts - parse and validate the inputs only (no UI code).
+2. src/lib/availability.ts - pure function checkAvailability(input, bookings) -> { available, reasonCode, message }. It must not mutate bookings. Reuse the rules in canBook.ts instead of duplicating them where possible.
+3. UI components only display: the decision, the reason code and the message. Keep the timeline. Replace the End time field with a "Duration (minutes)" number field. Keep the layout usable on desktop and narrow screens.
+4. Add src/lib/availability.test.ts with exactly these 8 cases (now 09:00, bookings [10:00-11:00]):
+   T1 12:00 / 60 -> AVAILABLE
+   T2 10:30 / 60 -> OVERLAP
+   T3 12:00 / 60, blocked -> BLOCKED
+   T4 12:00 / 0 -> INVALID_DURATION
+   T5 12:00 / 121 -> INVALID_DURATION
+   T6 08:00 / 30 -> PAST_TIME
+   T7 11:00 / 60 -> AVAILABLE (adjacent)
+   T8 after T1-T7 the bookings fixture still deep-equals [[600, 660]] (freeze the fixture)
+5. The Explain availability feature is optional: keep it working, but it must never decide availability.
+6. Known issue before this change: src/repro.review.test.ts has 1 failing stale repro (it expects the old 24:00 bug that was fixed in Practice 11). Do not change booking rules to make it pass; you may turn it into a regression test that asserts the current fixed behaviour.
+
+Follow AGENTS.md. Run npm test, npm run typecheck, npm run lint and npm run build and paste the real output. List every changed file and why. Do not publish.

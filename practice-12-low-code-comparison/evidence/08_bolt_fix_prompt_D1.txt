@@ -1,0 +1,11 @@
+Defect D1 found by an independent differential test (your 73 tests still pass, but the reason-code priority is wrong when two rules fail at once). Your assumption that canBook's order matches the contract is not true: canBook skips the past-time check when end <= start.
+
+Contract priority (unchanged): INVALID_INPUT -> PAST_TIME -> INVALID_DURATION -> BLOCKED -> OVERLAP. INVALID_INPUT only means: start is not a valid HH:MM time of the day (00:00-23:59), duration is not a whole number, or the slot ends after 24:00.
+
+Observed (now 09:00, bookings [10:00-11:00]):
+- start 08:00 / duration 0 -> expected PAST_TIME, actual INVALID_DURATION
+- start 08:00 / duration -30 -> expected PAST_TIME, actual INVALID_DURATION
+- start 00:00 / duration -30 -> expected PAST_TIME, actual INVALID_INPUT
+- start 24:00 / duration 0 -> expected INVALID_INPUT, actual INVALID_DURATION
+
+Fix it in src/lib/validate.ts and src/lib/availability.ts only (minimal change). Do not change canBook.ts, its messages or the 8 existing T1-T8 tests. Add these 4 cases as regression tests in availability.test.ts. Run npm test, npm run typecheck, npm run lint, npm run build and paste the real output. List changed files. Do not publish.

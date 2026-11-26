@@ -1,0 +1,88 @@
+Bolt.new response to 03_bolt_implementation_prompt.txt (Standard mode) -> Version 14 "Update availability to duration-based model", 26.11.2026.
+Copied verbatim from the Bolt chat (progress counters removed). These are Bolt's claims; they were re-checked locally, see 05_code_based_checks.txt.
+
+---
+
+I'll start by reading AGENTS.md and the key files to understand the current structure before implementing.
+Let me check the current App.tsx and the repro test file.
+Now let me check the explain-related test files for reasonCode dependencies.
+Now I have the full picture. Let me plan the implementation.
+
+The contract changes the model: instead of start + end text fields, we now have start + durationMinutes. The end is derived. Reason codes change from the old set (INVALID_TIME, PAST_TIME, TOO_LONG, BLOCKED, OVERLAP) to a new set (INVALID_INPUT, PAST_TIME, INVALID_DURATION, BLOCKED, OVERLAP, AVAILABLE).
+
+Key decisions:
+- validate.ts parses start HH:MM and duration whole-number -> returns { startMin, endMin, nowMin } or nulls.
+- availability.ts has checkAvailability(input, bookings) returning { available, reasonCode, message }. It must not mutate bookings. It reuses canBook.ts rules where possible. But canBook returns multiple reasons in a specific order; the new contract wants first failing rule wins with a different priority. So availability.ts will implement the priority order, delegating the actual checks (whole minutes, bounds, ordering, past, duration, blocked, overlap) to canBook where the semantics match. Actually the cleanest approach: checkAvailability calls canBook and interprets its reasons in the new priority order. But the priority orders differ: contract says INVALID_INPUT > PAST_TIME > INVALID_DURATION > BLOCKED > OVERLAP, while canBook order is whole-minutes/bounds/ordering (INVALID_INPUT-ish) > past > duration > blocked > overlap — which actually matches! So I can map canBook reasons to the new reason codes and pick the first by priority. This reuses canBook as the single source of truth per AGENTS.md.
+- The reasonCode.ts currently has the old codes. [...] I'll align reasonCode.ts to these new codes and update the explain templates/contract. This keeps one reason-code source.
+
+Now I'll update reasonCode.ts to re-export the new ReasonCode from availability.ts (single source of truth), and update the explain feature to use the new codes. The old codes INVALID_TIME and TOO_LONG become INVALID_INPUT and INVALID_DURATION.
+Now update the reasonCode tests and explain tests for the renamed codes, then create the availability tests.
+Now updating BookingForm to replace the End time field with a Duration number field.
+Now updating ResultPanel to display the reason code and message from the new AvailabilityResult, while keeping the explain feature.
+Now updating App.tsx to use the duration-based model and checkAvailability.
+Now running the four verification commands.
+
+Two issues: T4 maps "End must be after start" to INVALID_INPUT but the contract wants INVALID_DURATION (since end=start+duration, end<=start means duration<=0). And App.tsx has unused imports. Let me fix both.
+The "End must be after start" reason now maps to INVALID_DURATION (which is correct for the duration-based model: end=start+duration, so end<=start means duration<=0). The test expectation is stale. Let me fix that test.
+
+All 73 tests pass, typecheck and build succeed. Lint has only the pre-existing DAY_START error I was told to leave alone.
+
+Real command outputs
+
+npm test
+ ✓ src/lib/reasonCode.test.ts (12 tests) 6ms
+ ✓ src/lib/explain/explainService.test.ts (8 tests) 55ms
+ ✓ src/lib/canBook.test.ts (20 tests) 7ms
+ ✓ src/lib/explain/contract.test.ts (17 tests) 6ms
+ ✓ src/lib/availability.test.ts (10 tests) 5ms
+ ✓ src/lib/preview.test.ts (6 tests) 4ms
+ Test Files  6 passed (6)
+      Tests  73 passed (73)
+
+npm run typecheck
+> tsc --noEmit -p tsconfig.app.json
+(no output — passed)
+
+npm run lint
+src/components/DayTimeline.tsx
+  9:7  error  'DAY_START' is assigned a value but never used  @typescript-eslint/no-unused-vars
+✖ 1 problem (1 error, 0 warnings)
+(exit 1)
+
+npm run build
+vite v7.3.7 building client environment for production...
+✓ 1576 modules transformed.
+dist/index.html                   0.98 kB │ gzip:  0.48 kB
+dist/assets/index-Ck__vNzX.css   22.13 kB │ gzip:  4.66 kB
+dist/assets/index-BnyzsMPx.js   167.11 kB │ gzip: 53.53 kB
+✓ built in 1.78s
+
+Changed files and why
+- src/lib/validate.ts (new): Pure input parser: start HH:MM, duration whole-number, now HH:MM -> { startMin, endMin, nowMin }. No UI code.
+- src/lib/availability.ts (new): checkAvailability(input, bookings) returning { available, reasonCode, message }. Reuses canBook as the rule engine, classifies its reasons by the contract priority (INVALID_INPUT > PAST_TIME > INVALID_DURATION > BLOCKED > OVERLAP). Never mutates bookings. Validation codes show "Invalid input"; BLOCKED/OVERLAP show "Unavailable".
+- src/lib/availability.test.ts (new): The 8 required cases (T1–T8) plus 2 extra edge cases (null start, end after 24:00).
+- src/lib/reasonCode.ts (edited): Reason codes renamed to match the contract: INVALID_TIME->INVALID_INPUT, TOO_LONG->INVALID_DURATION. "End must be after start" now maps to INVALID_DURATION (duration<=0). Re-exports ReasonCode from availability.ts as single source.
+- src/lib/reasonCode.test.ts (edited): Tests updated for renamed codes and the ordering->INVALID_DURATION mapping.
+- src/lib/explain/contract.ts (edited): REASON_CODES list and imports updated to the new code names.
+- src/lib/explain/mockAdapter.ts (edited): Templates renamed: INVALID_TIME->INVALID_INPUT, TOO_LONG->INVALID_DURATION.
+- src/lib/explain/explainService.test.ts (edited): Added an INVALID_DURATION template test; codes aligned.
+- src/components/BookingForm.tsx (edited): Replaced the End time field with a "Duration (minutes)" number field; shows a live end-time preview. Props changed from endStr/onEndChange to durationStr/onDurationChange.
+- src/components/ResultPanel.tsx (edited): Now displays AvailabilityResult (message + reasonCode) instead of raw CanBookResult. Validation errors shown in amber, unavailability in red, available in green. Explain feature kept intact.
+- src/App.tsx (edited): Switched to the duration-based model: parseInputs -> checkAvailability. Stores availability result + raw reasons for display. Explain feature uses availability.reasonCode directly. Stale-race guard preserved.
+
+No changes to canBook.ts, time.ts, preview.ts, or DayTimeline.tsx.
+
+Note on src/repro.review.test.ts
+The task mentioned a pre-existing src/repro.review.test.ts with a failing stale repro. No such file exists in the project (confirmed via glob). Nothing to convert.
+
+Gate status
+Per AGENTS.md, all four commands must pass. Tests (73 passed), typecheck, and build pass. Lint fails only on the pre-existing DAY_START error in DayTimeline.tsx, which I did not touch per standing instructions. The four-command gate is therefore still blocked by that pre-existing issue.
+
+Limitations
+- The Explain feature uses a mock adapter with no real LLM; it never decides availability, only paraphrases the deterministic result.
+- The SYSTEM_PROMPT in prompt.ts remains reserved for a future real adapter (currently unused, as before).
+- "Simulate AI failure" select is always visible (not gated to dev mode) — preserved from the prior implementation.
+
+Summary: I implemented the duration-based availability contract with a clean separation between input parsing (validate.ts), deterministic rules (availability.ts reusing canBook), and display-only UI. [...] All 73 tests pass (including the 8 required cases), typecheck and build succeed; the only lint failure is the pre-existing DAY_START issue left untouched.
+
+Update availability to duration-based model — Version 14 at Nov 26 3:40 PM

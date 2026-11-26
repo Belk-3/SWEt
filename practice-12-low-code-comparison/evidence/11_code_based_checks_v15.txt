@@ -1,0 +1,58 @@
+Code-based v15 (Bolt 'Fix availability logic and remove dead code'), local re-run 26.11.2026 16:15.
+Export: work/bolt_v15_export.zip; only 3 files differ from v14 (availability.ts, validate.ts, availability.test.ts) - matches Bolt's claim. Build JS hash index-CsruNIQ4.js = same as Bolt's own build.
+
+$ npm test
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 <path>
+
+
+ Test Files  6 passed (6)
+      Tests  77 passed (77)
+   Start at  16:14:29
+   Duration  1.81s (transform 55%, import 22%, tests 13%, worker 10%)
+
+(exit 0)
+
+$ npm run typecheck
+
+> vite-react-typescript-starter@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json
+
+(exit 0)
+
+$ npm run lint
+
+> vite-react-typescript-starter@0.0.0 lint
+> eslint .
+
+
+.\src\components\DayTimeline.tsx
+  9:7  error  'DAY_START' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+
+(exit 1)
+
+$ npm run build
+
+> vite-react-typescript-starter@0.0.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 1576 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.98 kB │ gzip:  0.48 kB
+dist/assets/index-Ck__vNzX.css   22.13 kB │ gzip:  4.66 kB
+dist/assets/index-CsruNIQ4.js   166.80 kB │ gzip: 53.47 kB
+✓ built in 8.00s
+(exit 0)
+
+$ npm audit --omit=dev
+found 0 vulnerabilities
+(exit 0)

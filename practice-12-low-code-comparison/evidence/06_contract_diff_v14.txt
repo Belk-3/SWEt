@@ -1,0 +1,32 @@
+# Differential check: Bolt v14 engine (parseInputs + checkAvailability) vs the common contract (JS copy of the Power Fx rule).
+# Script: SWEt/practice-12-low-code-comparison/verification/contract_diff.test.ts. now = 09:00, bookings [10:00-11:00].
+
+
+ RUN  v5.1.0 <path>
+
+stdout | contract_diff.test.ts > code-based engine vs common contract (Power Fx reference) > reports every input where the two implementations disagree
+checked 1060 input combinations, 80 disagreements
+  2 x contract=PAST_TIME code-based=INVALID_INPUT
+  74 x contract=PAST_TIME code-based=INVALID_DURATION
+  4 x contract=INVALID_INPUT code-based=INVALID_DURATION
+examples:
+  start="00:00" dur="-30" blocked=false: contract=PAST_TIME code-based=INVALID_INPUT
+  start="00:00" dur="0" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="00:30" dur="-30" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="00:30" dur="0" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="01:00" dur="-30" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="01:00" dur="0" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="01:30" dur="-30" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="01:30" dur="0" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="02:00" dur="-30" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="02:00" dur="0" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="02:30" dur="-30" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+  start="02:30" dur="0" blocked=false: contract=PAST_TIME code-based=INVALID_DURATION
+
+ ✓ contract_diff.test.ts > code-based engine vs common contract (Power Fx reference) > reports every input where the two implementations disagree 14ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:02:17
+   Duration  425ms (import 40%, transform 28%, worker 17%, tests 14%)
+

@@ -24,6 +24,7 @@ a page that tells a student whether a study room can be booked for a given time 
 | [`assignment-04-smart-campus`](assignment-04-smart-campus) | Extend & refactor | Final version: room finder, filters, modular structure, 32 passing tests vs. the original prototype |
 | [`practice-10-risk-review`](practice-10-risk-review) | Risk review | Read-only AI risk review, verified locally; two mitigations (preview contradiction, unused vulnerable dependency) and a stricter AGENTS.md |
 | [`practice-11-explain-availability`](practice-11-explain-availability) | AI-enabled feature | "Explain availability" with a mock LLM adapter, input/output validation, timeout and fallback; review and fixes |
+| [`practice-12-low-code-comparison`](practice-12-low-code-comparison) | Code-based vs low-code | The same checker built in Bolt.new (React) and Power Apps (Power Fx) from one contract; same 8 tests, a differential test that caught a priority bug in the AI-generated code, security checklist |
 | [`assignment-05`](assignment-05) | Risk governance | Agent-readiness audit, AGENTS.md, risk register, one refactoring, two verified mitigations, release decision (5 commits from baseline to final) |
 
 ## Running a project

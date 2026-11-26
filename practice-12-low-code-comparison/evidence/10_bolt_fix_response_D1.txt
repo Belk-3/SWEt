@@ -1,0 +1,66 @@
+Bolt.new response to 08_bolt_fix_prompt_D1.txt (Standard mode) -> Version 15 "Fix availability logic and remove dead code", 26.11.2026 16:05.
+Copied verbatim from the Bolt chat (progress counters removed). These are Bolt's claims; they were re-checked locally, see 11_code_based_checks_v15.txt and 12_contract_diff_v15.txt.
+
+---
+
+I'll read the current files I need to fix.
+
+I have both files. The root cause is clear: canBook skips its past-time check when end <= start, so classify can't see PAST_TIME when both past-time and invalid-duration fail together. I'll replace the regex-classification approach with direct priority-ordered checks in availability.ts (still reusing canBook for the overlap determination), and add the 4 regression cases.
+
+Now let me reconsider the INVALID_INPUT cases. The contract says INVALID_INPUT = start not HH:MM (00:00-23:59), duration not whole, or slot ends after 24:00. My startMin >= 1440 check covers start = 24:00 (since hhmmToMinutes("24:00") returns 1440). But I need to verify hhmmToMinutes treats "24:00" as 1440 and rejects "24:01". Looking at time.ts: h === 24 && mm !== 0 returns null, h > 24 returns null, so "24:00" -> 1440, "24:01" -> null, "25:00" -> null. So start="24:00" gives startMin=1440 -> my >= 1440 catches it as INVALID_INPUT. Good.
+
+Now the validate.ts — the task says fix in both files. Currently validate.ts parses and produces endMin even when start is 24:00 or duration is negative. The actual fix lives in availability.ts (priority logic). But validate.ts has an unused isWholeNumber export [...] So non-whole duration -> endMin null -> INVALID_INPUT. That's correct already.
+
+The minimal validate.ts change needed: none for correctness, but let me verify the 4 cases trace through correctly.
+
+Let me trace the 4 defect cases through my new logic manually:
+start 08:00 (480) / dur 0 -> end 480: [...] Past check: 480 <= 540 -> PAST_TIME
+start 08:00 (480) / dur -30 -> end 450: 480 <= 540 -> PAST_TIME
+start 00:00 (0) / dur -30 -> end -30: [...] passes INVALID_INPUT. Then past: 0 <= 540 -> PAST_TIME
+start 24:00 (1440) / dur 0 -> end 1440: startMin=1440 -> >= 1440 -> INVALID_INPUT
+
+All four match expected. Now add the regression tests.
+
+[...] Since the task says to fix in both files, and validate.ts currently has an unused export, let me remove the dead isWholeNumber to keep the tree clean, which is within scope.
+
+All 77 tests pass (including the 4 new regression cases), typecheck and build succeed. Lint has only the pre-existing DAY_START error I was instructed to leave alone.
+
+Real command outputs
+
+npm test
+ ✓ src/lib/explain/explainService.test.ts (8 tests) 57ms
+ ✓ src/lib/canBook.test.ts (20 tests) 7ms
+ ✓ src/lib/explain/contract.test.ts (17 tests) 6ms
+ ✓ src/lib/reasonCode.test.ts (12 tests) 7ms
+ ✓ src/lib/availability.test.ts (14 tests) 6ms
+ ✓ src/lib/preview.test.ts (6 tests) 4ms
+ Test Files  6 passed (6)
+      Tests  77 passed (77)
+
+npm run typecheck
+> tsc --noEmit -p tsconfig.app.json
+(no output — passed)
+
+npm run lint
+src/components/DayTimeline.tsx
+  9:7  error  'DAY_START' is assigned a value but never used  @typescript-eslint/no-unused-vars
+✖ 1 problem (1 error, 0 warnings)
+(exit 1)
+
+npm run build
+vite v7.3.7 building client environment for production...
+✓ 1576 modules transformed.
+dist/index.html                   0.98 kB │ gzip:  0.48 kB
+dist/assets/index-CsruNIQ4.js   166.80 kB │ gzip: 53.47 kB
+✓ built in 1.90s
+
+Changed files
+- src/lib/availability.ts: Replaced the regex-based classify(probe.reasons) approach (which inherited canBook's skipped past-time check when end <= start) with direct priority-ordered checks: INVALID_INPUT (null/invalid start, end > 24:00, or invalid now) -> PAST_TIME (start <= now) -> INVALID_DURATION (duration <= 0 or > 120) -> BLOCKED -> OVERLAP. canBook is still reused, but only for the final overlap determination after all higher-priority rules pass.
+- src/lib/validate.ts: Removed the unused isWholeNumber export (dead code cleanup within the named scope).
+- src/lib/availability.test.ts: Added 4 regression cases R1–R4 covering the differential-test defects.
+
+The root cause: canBook skips its past-time check when end <= start, so the old regex classifier couldn't see PAST_TIME when both past-time and invalid-duration failed simultaneously. The fix evaluates the contract priority directly instead of relying on canBook's reason ordering.
+
+Tests (77 passed, including all 8 original T1–T8 and the 4 new R1–R4), typecheck, and build pass. Lint fails only on the pre-existing DAY_START issue in DayTimeline.tsx, which remains untouched per standing instructions.
+
+Fix availability logic and remove dead code — Version 15 at Nov 26 4:05 PM

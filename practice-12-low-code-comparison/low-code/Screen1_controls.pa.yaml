@@ -1,0 +1,209 @@
+- lblTitle:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Smart Campus · Room Availability Checker (low-code, Power Apps)"
+      Size: =22
+      FontWeight: =FontWeight.Bold
+      X: =40
+      Y: =20
+      Width: =1100
+      Height: =50
+- lblRoom:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Room B-204 · Lab · 30 seats · fictional data · no login · nothing is booked or stored"
+      X: =40
+      Y: =70
+      Width: =1100
+      Height: =32
+- lblBookings:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        ="Existing bookings (read-only): " & Concat(Bookings, Label, ", ") & "   ·   count = " & CountRows(Bookings) & "   ·   checks run: " & Coalesce(varChecks, 0)
+      X: =40
+      Y: =105
+      Width: =1100
+      Height: =32
+- lblNowCap:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Simulated current time (HH:MM)"
+      X: =40
+      Y: =160
+      Width: =270
+      Height: =30
+- txtNow:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      Default: ="09:00"
+      OnChange: =Set(varCode, Blank()); Set(varMessage, "Inputs changed - press Check availability.")
+      X: =40
+      Y: =192
+      Width: =260
+      Height: =44
+- lblStartCap:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Start time (HH:MM)"
+      X: =330
+      Y: =160
+      Width: =270
+      Height: =30
+- txtStart:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      Default: ="12:00"
+      OnChange: =Set(varCode, Blank()); Set(varMessage, "Inputs changed - press Check availability.")
+      X: =330
+      Y: =192
+      Width: =260
+      Height: =44
+- lblDurCap:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Duration (minutes, 1-120)"
+      X: =620
+      Y: =160
+      Width: =270
+      Height: =30
+- txtDuration:
+    Control: Classic/TextInput@2.3.2
+    Properties:
+      Default: ="60"
+      OnChange: =Set(varCode, Blank()); Set(varMessage, "Inputs changed - press Check availability.")
+      X: =620
+      Y: =192
+      Width: =260
+      Height: =44
+- tglBlocked:
+    Control: Classic/Toggle@2.1.0
+    Properties:
+      Default: =false
+      TrueText: ="Room blocked (maintenance)"
+      FalseText: ="Room not blocked"
+      OnChange: =Set(varCode, Blank()); Set(varMessage, "Inputs changed - press Check availability.")
+      X: =40
+      Y: =262
+      Width: =420
+      Height: =36
+- btnCheck:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Check availability"
+      X: =620
+      Y: =256
+      Width: =260
+      Height: =46
+      OnSelect: |-
+        =Set(varChecks, Coalesce(varChecks, 0) + 1);
+        With(
+            {
+                s: Trim(txtStart.Text),
+                n: Trim(txtNow.Text),
+                d: Trim(txtDuration.Text)
+            },
+            With(
+                {
+                    sOk: IsMatch(s, "([01]?[0-9]|2[0-3]):[0-5][0-9]"),
+                    nOk: IsMatch(n, "([01]?[0-9]|2[0-3]):[0-5][0-9]"),
+                    dOk: IsMatch(d, "-?[0-9]{1,4}")
+                },
+                With(
+                    {
+                        sMin: If(sOk, Value(Left(s, Find(":", s) - 1)) * 60 + Value(Right(s, 2)), -1),
+                        nMin: If(nOk, Value(Left(n, Find(":", n) - 1)) * 60 + Value(Right(n, 2)), -1),
+                        dur: If(dOk, Value(d), 0)
+                    },
+                    With(
+                        {
+                            endTxt: Text(RoundDown((sMin + dur) / 60, 0), "00") & ":" & Text(Mod(sMin + dur, 60), "00"),
+                            hits: Filter(Bookings, sMin < EndMin && StartMin < sMin + dur)
+                        },
+                        Set(
+                            varCode,
+                            If(
+                                Not(sOk && nOk && dOk), "INVALID_INPUT",
+                                sMin + dur > 1440, "INVALID_INPUT",
+                                sMin <= nMin, "PAST_TIME",
+                                dur <= 0 || dur > 120, "INVALID_DURATION",
+                                tglBlocked.Value, "BLOCKED",
+                                !IsEmpty(hits), "OVERLAP",
+                                "AVAILABLE"
+                            )
+                        );
+                        Set(
+                            varMessage,
+                            Switch(
+                                varCode,
+                                "AVAILABLE", "Room is available for " & s & "-" & endTxt & ". Nothing was booked or changed.",
+                                "INVALID_INPUT", If(
+                                    !sOk, "Start must be in HH:MM format (e.g. 12:00).",
+                                    !nOk, "Current time must be in HH:MM format (e.g. 09:00).",
+                                    !dOk, "Duration must be a whole number of minutes.",
+                                    "The slot must end by 24:00."
+                                ),
+                                "PAST_TIME", "Start " & s & " must be after the current time " & n & ".",
+                                "INVALID_DURATION", "Duration must be between 1 and 120 minutes (you entered " & d & ").",
+                                "BLOCKED", "Room is blocked (maintenance).",
+                                "OVERLAP", "Overlaps existing booking " & Concat(hits, Label, ", ") & ".",
+                                ""
+                            )
+                        )
+                    )
+                )
+            )
+        )
+- lblDecision:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        =If(
+            IsBlank(varCode), "Press Check availability",
+            varCode = "AVAILABLE", "Available",
+            varCode = "BLOCKED" || varCode = "OVERLAP", "Unavailable",
+            "Invalid input"
+        )
+      Color: |-
+        =If(
+            IsBlank(varCode), RGBA(96, 96, 96, 1),
+            varCode = "AVAILABLE", RGBA(16, 124, 16, 1),
+            varCode = "BLOCKED" || varCode = "OVERLAP", RGBA(196, 43, 28, 1),
+            RGBA(202, 80, 16, 1)
+        )
+      Size: =26
+      FontWeight: =FontWeight.Bold
+      X: =40
+      Y: =330
+      Width: =1100
+      Height: =50
+- lblCode:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        ="Reason code: " & Coalesce(varCode, "-")
+      Size: =15
+      X: =40
+      Y: =385
+      Width: =1100
+      Height: =34
+- lblMessage:
+    Control: Label@2.5.1
+    Properties:
+      Text: =Coalesce(varMessage, "")
+      Size: =15
+      X: =40
+      Y: =422
+      Width: =1100
+      Height: =60
+- lblNote:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        ="Rules - one Power Fx expression in btnCheck.OnSelect. Bookings - named formula in App.Formulas (immutable). Changing any input clears the old result."
+      Size: =11
+      Color: =RGBA(96, 96, 96, 1)
+      X: =40
+      Y: =500
+      Width: =1100
+      Height: =40

@@ -1,0 +1,18 @@
+Differential check after the D1 fix (verification/contract_diff.test.ts, same 1060 inputs as 06_contract_diff_v14.txt), 26.11.2026 16:15.
+Result: 0 disagreements (v14: 80).
+
+
+ RUN  v5.1.0 <path>
+
+stdout | contract_diff.test.ts > code-based engine vs common contract (Power Fx reference) > reports every input where the two implementations disagree
+checked 1060 input combinations, 0 disagreements
+examples:
+  
+
+ ✓ contract_diff.test.ts > code-based engine vs common contract (Power Fx reference) > reports every input where the two implementations disagree 10ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:15:07
+   Duration  645ms (transform 73%, import 16%, worker 7%, tests 4%)
+
