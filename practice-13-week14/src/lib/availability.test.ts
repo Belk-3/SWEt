@@ -37,7 +37,7 @@ describe('checkAvailability', () => {
     const r = checkAvailability({ startMin: 720, endMin: 841, nowMin: NOW, blocked: false }, BOOKINGS);
     expect(r.available).toBe(false);
     expect(r.reasonCode).toBe('INVALID_DURATION');
-    expect(r.message).toBe('Invalid input');
+    expect(r.message).toBe('Duration too long: 121 min (max 120)'); // Issue #1: was 'Invalid input'
   });
 
   it('T6: 08:00 / 30 -> PAST_TIME', () => {

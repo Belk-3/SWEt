@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Clock, AlertTriangle, Timer } from 'lucide-react';
 import { hhmmToMinutes, minutesToHHMM } from '@/lib/time';
+import { MAX_DURATION_MIN } from '@/lib/availability';
 
 interface BookingFormProps {
   startStr: string;
@@ -73,7 +74,9 @@ export default function BookingForm({
   const durationRaw = durationStr.trim();
   const durationValid = durationRaw !== '' && /^-?\d+$/.test(durationRaw);
   const durationNum = durationValid ? parseInt(durationRaw, 10) : null;
-  const durationInvalid = durationRaw !== '' && !durationValid;
+  // Issue #1: a whole number above the limit is also marked at the field, not only in the result.
+  const durationTooLong = durationNum !== null && durationNum > MAX_DURATION_MIN;
+  const durationInvalid = (durationRaw !== '' && !durationValid) || durationTooLong;
 
   const endPreview =
     startMin !== null && durationNum !== null ? minutesToHHMM(startMin + durationNum) : '—';
@@ -109,14 +112,22 @@ export default function BookingForm({
             value={durationStr}
             onChange={(e) => onDurationChange(e.target.value)}
             aria-invalid={durationInvalid}
+            aria-describedby="duration-hint"
             className={`w-full rounded-xl border bg-white px-3 py-2.5 font-mono text-sm text-slate-900 outline-none transition focus:ring-2 dark:bg-slate-800 dark:text-slate-100 ${
               durationInvalid
                 ? 'border-red-400 focus:border-red-500 focus:ring-red-500/30 dark:border-red-500/60'
                 : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/30 dark:border-slate-700'
             }`}
           />
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {durationNum !== null ? `ends at ${endPreview} · 1–120 allowed` : 'whole number · 1–120'}
+          <p
+            id="duration-hint"
+            className={`mt-1 text-xs ${durationTooLong ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
+          >
+            {durationTooLong
+              ? `too long · max ${MAX_DURATION_MIN} minutes`
+              : durationNum !== null
+                ? `ends at ${endPreview} · 1–120 allowed`
+                : 'whole number · 1–120'}
           </p>
         </div>
       </div>

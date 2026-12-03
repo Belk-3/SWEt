@@ -25,6 +25,13 @@ export interface AvailabilityResult {
 
 const VALIDATION_ERROR_CODES: ReadonlySet<ReasonCode> = new Set(['INVALID_INPUT', 'PAST_TIME', 'INVALID_DURATION']);
 
+export const MAX_DURATION_MIN = 120;
+
+/** Headline for a slot longer than the limit, e.g. "Duration too long: 121 min (max 120)". */
+export function durationTooLongMessage(durationMin: number): string {
+  return `Duration too long: ${durationMin} min (max ${MAX_DURATION_MIN})`;
+}
+
 export function isValidationError(code: ReasonCode): boolean {
   return VALIDATION_ERROR_CODES.has(code);
 }
@@ -53,8 +60,12 @@ export function checkAvailability(input: AvailabilityInput, bookings: readonly I
 
   // INVALID_DURATION: duration must be greater than 0 and at most 120.
   const duration = input.endMin - input.startMin;
-  if (duration <= 0 || duration > 120) {
-    return fail('INVALID_DURATION');
+  if (duration <= 0 || duration > MAX_DURATION_MIN) {
+    // Issue #1: for a too-long slot, name the limit instead of the generic
+    // "Invalid input". The decision (code, available) stays the same.
+    return duration > MAX_DURATION_MIN
+      ? { ...fail('INVALID_DURATION'), message: durationTooLongMessage(duration) }
+      : fail('INVALID_DURATION');
   }
 
   // BLOCKED.
