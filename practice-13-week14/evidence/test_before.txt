@@ -1,0 +1,14 @@
+$ npm test   # baseline on main
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 .
+
+
+ Test Files  6 passed (6)
+      Tests  77 passed (77)
+   Start at  16:10:35
+   Duration  173ms (tests 49%, import 24%, transform 18%, worker 9%)
+
