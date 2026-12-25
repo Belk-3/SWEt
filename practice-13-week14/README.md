@@ -55,16 +55,27 @@ The project needs no keys: the "Explain" feature uses a mock adapter.
 - Merge only when tests pass and the reviewer has approved. If a gate fails: **NO MERGE**, the PR stays open and the blocker is written down.
 - Only fictional data. No secrets, no deployment from this folder.
 
-## Trace (filled in as the work happens)
+## Trace
 
-| Step | Reference |
+| Step | Issue #1 — feedback for duration > 120 | Issue #2 — regression test for 121 minutes |
+| --- | --- | --- |
+| Issue (owner, label) | [#1](https://github.com/Belk-3/SWEt/issues/1) (`Belk-3`, `enhancement`) | [#2](https://github.com/Belk-3/SWEt/issues/2) (`kuwloveu`, `test`) |
+| Branch | `fix/duration-feedback` | `test/duration-121` |
+| Commit | [`af0a214`](https://github.com/Belk-3/SWEt/commit/af0a214f8f7fd7244b4143eed44df88bf478809a) | [`1355e68`](https://github.com/Belk-3/SWEt/commit/1355e68297e81c743d9e5d9b1ade93b3e02b11c9) |
+| Pull request | [#4](https://github.com/Belk-3/SWEt/pull/4) | [#3](https://github.com/Belk-3/SWEt/pull/3) |
+| Reviewer and decision | `kuwloveu` — approved, 3 line comments | `Belk-3` — approved (submitted 1 min after the merge) |
+| Tests on the PR head | 77/77, typecheck and build pass | 87/87, typecheck and build pass |
+| Merge | 03.12 16:39 by `kuwloveu`, closes #1 | 03.12 16:39 by `Belk-3`, closes #2 |
+
+Baseline commit: `8b71f2b`. Both PRs merged: `7c336fd` — 87/87 tests, typecheck and build pass, lint has the 1 pre-existing error.
+
+## Evidence
+
+| File | What |
 | --- | --- |
-| Baseline commit | — |
-| Issue #1 — feedback for duration > 120 | — |
-| Issue #2 — regression test for 121 minutes | — |
-| Branch(es) | — |
-| Commits | — |
-| Pull request | — |
-| Reviewer and decision | — |
-| Tests after the change | — |
-| Final merge commit | — |
+| `evidence/01_fix_duration_feedback_checks.md` | Issue #1: automated checks and UI table before/after (16 inputs) |
+| `evidence/before_121.jpg`, `evidence/after_121.jpg` | Validation message for 121 minutes before and after |
+| `evidence/test_table.md`, `test_before.txt`, `test_after.txt` | Issue #2: expected vs observed, test logs |
+| `evidence/ai_review.md` | Simulated AI review (security, performance, tests), each finding verified |
+| `evidence/agent_task.md` | Background-agent task for Issue #2 with safeguards, approval and rollback |
+| `evidence/reflection.md` | What collaboration prevented or improved |
