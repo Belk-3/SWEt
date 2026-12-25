@@ -1,0 +1,42 @@
+id,type,parent,text,priority,iteration
+FR-01,FR,,"Visitor can switch between Kazakh, Russian and English with buttons that are visible on every main page",high,1
+FR-02,FR,,"Switching language updates all visible text, navigation labels, buttons, form messages, the page title and meta description, and sets <html lang> to kk, ru or en",high,1
+FR-03,FR,,"The site remembers the chosen language in the browser and opens the language given in a ?lang= link",medium,2
+FR-04,FR,,"Home section shows the display name, a short introduction and the language selector",high,1
+FR-05,FR,,"Education section shows KBTU, the programme, the year of study and the previous school",high,1
+FR-06,FR,,"Subjects section lists completed IT subjects with short accurate descriptions and marks current subjects as in progress",high,1
+FR-07,FR,,"Activities section shows hobbies, achievements, certificates and tutoring experience",high,1
+FR-08,FR,,"Projects section describes each project with its technologies and links to its public repository",high,1
+FR-09,FR,,"Plans section describes future study and career plans",high,1
+FR-10,FR,,"Contact section gives university email, GitHub and Telegram links and a form that validates input and opens the visitor's email app without storing data",medium,2
+FR-11,FR,,"Privacy section states what the site collects and stores",high,1
+FR-12,FR,,"Navigation links to every section; on narrow screens it collapses into a menu button",high,1
+FR-13,FR,,"A missing page shows a custom 404 page with a link back to the home page",low,2
+NFR-01,NFR,,"Responsiveness: the layout works from 375 px to 1920 px wide with no horizontal scrolling at 375 px",high,1
+NFR-02,NFR,,"Usability: every section is reachable from the navigation in at most two clicks or taps, and the language buttons stay visible in the sticky header",high,1
+NFR-03,NFR,,"Accessibility: semantic landmarks, full keyboard access with visible focus, alt text for every image, text contrast at least 4.5:1, and reduced motion when the visitor asks for it",high,2
+NFR-04,NFR,,"Privacy: no phone number, home address, grades, documents or photos of people; no analytics, no cookies set by the site itself (only the hosting provider's technical __test security cookie) and no third-party trackers",high,1
+NFR-05,NFR,,"Security: HTTPS only, no http:// assets, no secrets in the repository, external links use rel=noopener, and form input is validated and encoded before it is used",high,2
+NFR-06,NFR,,"Performance: total page weight under 500 KB, no CSS or JS frameworks, Lighthouse performance score at least 90 on mobile",medium,2
+NFR-07,NFR,,"Maintainability: texts for each language live in separate JSON files apart from HTML, CSS and JS; no build step; all three files have the same keys",high,1
+NFR-08,NFR,,"Compatibility: the site works in current Chrome, Firefox and Edge on desktop and in Chrome on Android",medium,2
+NFR-09,NFR,,"Encoding: all files are UTF-8 and Kazakh letters render correctly on the deployed site",high,1
+US-01,US,FR-01,"As a Kazakh-speaking visitor I want to read the site in Kazakh so that I understand it in my own language",high,1
+AC-01,AC,US-01,"Given any main page, When I select KK, Then all visible text is in Kazakh and <html lang> is kk",high,1
+AC-02,AC,US-01,"Given the site in Kazakh, When I select RU and then EN, Then all text, the menu and the page title change to that language",high,1
+US-02,US,FR-03,"As a returning visitor I want the site to remember my language so that I do not have to choose it again",medium,2
+AC-03,AC,US-02,"Given I selected RU, When I reload the page, Then the page opens in Russian",medium,2
+US-03,US,FR-05,"As a teacher I want to see Bekzhan's education and completed subjects so that I can understand the author's background",high,1
+AC-04,AC,US-03,"Given the home page, When I select Education in the menu, Then the page shows the education section with KBTU, the programme and the previous school",high,1
+AC-05,AC,US-03,"Given the subjects section, When I read it, Then every subject has a name and a short description and no grades are shown",high,1
+US-04,US,FR-08,"As a recruiter I want to open Bekzhan's project repositories so that I can check the code",high,1
+AC-06,AC,US-04,"Given the projects section, When I click a repository link, Then it opens over HTTPS in a new tab and the site stays open",high,1
+US-05,US,FR-12,"As a mobile visitor I want a compact menu so that I can move around the site on a small screen",high,1
+AC-07,AC,US-05,"Given a 375 px wide screen, When I open the menu and choose a section, Then the menu closes, that section is shown and the page does not scroll sideways",high,1
+US-06,US,FR-10,"As a visitor I want to contact Bekzhan so that I can ask a question without the site keeping my data",medium,2
+AC-08,AC,US-06,"Given the contact form, When I send it with an empty name or an invalid email, Then an error message in the current language appears and nothing is sent",medium,2
+AC-09,AC,US-06,"Given valid input, When I press Send, Then my email app opens with the message filled in and the site stores nothing",medium,2
+US-07,US,NFR-03,"As a keyboard user I want to use the whole site without a mouse so that I can reach all content",medium,2
+AC-10,AC,US-07,"Given the home page, When I press Tab repeatedly, Then a skip link and every link, button and form field get a visible focus in a logical order",medium,2
+US-08,US,FR-11,"As a visitor I want to know what data the site collects so that I can trust it",high,1
+AC-11,AC,US-08,"Given any language, When I open the privacy section, Then it says the site sets no cookies of its own and uses no analytics, names the hosting provider's technical __test cookie, and says that only the language choice is kept in my browser",high,1

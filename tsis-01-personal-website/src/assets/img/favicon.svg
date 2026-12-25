@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>BM</title>
+  <!-- Same monogram as the header: ink square with an amber offset shadow. -->
+  <rect x="11" y="11" width="50" height="50" rx="9" fill="#e5ad3f"/>
+  <rect x="3" y="3" width="50" height="50" rx="9" fill="#1b2230"/>
+  <text x="28" y="36" text-anchor="middle" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="22" font-weight="700" fill="#f5f3ee">BM</text>
+</svg>

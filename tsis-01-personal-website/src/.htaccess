@@ -1,0 +1,41 @@
+# bekzhanm.freedev.app (InfinityFree). Upload with the rest of src/ to htdocs.
+
+# Show the site's own page for a missing URL.
+ErrorDocument 404 /404.html
+
+# Redirect plain HTTP to HTTPS.
+# Rules from InfinityFree's knowledge base article "How to force all traffic to HTTPS".
+# All three conditions must hold, so a request that already arrived over HTTPS
+# (directly, through InfinityFree's proxy or through Cloudflare) is never redirected again.
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:CF-Visitor} !{"scheme":"https"}
+RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Caching. The host gives .html, .css and .js a 30-day cache by default.
+# - HTML: the browser must check with the server on every visit (it still reuses its copy
+#   if the file has not changed), so a new upload shows at once.
+# - CSS and JS keep the long cache; index.html and 404.html load them with ?v=<version>,
+#   which is bumped before every upload, so a changed file has a new URL.
+# - JSON already gets max-age=0 from the host and is not touched here.
+# The IfModule blocks make the server skip these lines if a module is missing.
+<IfModule mod_expires.c>
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Security headers for every response:
+# - nosniff: the browser uses the declared file type and does not guess another one;
+# - Referrer-Policy: other sites see only https://bekzhanm.freedev.app, never the full address;
+# - X-Frame-Options: no other site may show this site inside a frame (clickjacking).
+# No Content-Security-Policy: it could block InfinityFree's security check page (inline script and /aes.js).
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "DENY"
+</IfModule>

@@ -1,0 +1,14 @@
+%% Sitemap: one main page with eight sections, plus a 404 page
+flowchart TD
+    home["index.html (main page)"]
+    home --> intro["#intro: name, short introduction"]
+    home --> education["#education: KBTU, programme, previous school"]
+    home --> subjects["#subjects: completed and current IT subjects"]
+    home --> activities["#activities: hobbies, achievements, tutoring"]
+    home --> projects["#projects: projects and repository links"]
+    home --> plans["#plans: internship and career plans"]
+    home --> contact["#contact: links and mailto form"]
+    home --> privacy["#privacy: privacy statement"]
+    notfound["404.html: page not found"] -->|link back| home
+    header["Header on every page: monogram, navigation, KK / RU / EN"] -.-> home
+    header -.-> notfound

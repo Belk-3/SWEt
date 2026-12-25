@@ -1,0 +1,27 @@
+%% Sequence diagram: visitor switches the language
+sequenceDiagram
+    actor V as Visitor
+    participant B as Language button (data-testid="lang-ru")
+    participant I as i18n.js
+    participant S as localStorage
+    participant H as Web server (InfinityFree)
+    participant D as DOM
+
+    V->>B: click RU
+    B->>I: setLanguage("ru")
+    alt dictionary already loaded
+        I->>I: take ru dictionary from cache
+    else first use of this language
+        I->>H: GET /assets/i18n/ru.json
+        alt 200 OK
+            H-->>I: JSON dictionary
+        else network error or missing file
+            H-->>I: error
+            I->>D: keep current texts and show a short notice
+        end
+    end
+    I->>D: replace text of every [data-i18n] element
+    I->>D: set <html lang="ru">, <title>, meta description
+    I->>D: mark RU button as aria-pressed="true"
+    I->>S: save lang = "ru"
+    D-->>V: page shown in Russian

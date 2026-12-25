@@ -1,0 +1,37 @@
+@startuml components
+' Component diagram: static website served from InfinityFree htdocs
+skinparam componentStyle uml2
+
+node "Visitor's browser" {
+  component "index.html\n(semantic structure,\ndata-section, data-i18n keys)" as HTML
+  component "404.html" as NF
+  component "style.css\n(layout, colours, responsive rules)" as CSS
+  component "i18n.js\n(load dictionary, apply texts,\nhtml lang, title, storage)" as I18N
+  component "main.js\n(mobile menu, contact form\nvalidation, animations)" as MAIN
+  database "localStorage\n(lang only)" as LS
+}
+
+node "InfinityFree (HTTPS)" {
+  folder "htdocs" {
+    artifact "assets/i18n/kk.json" as KK
+    artifact "assets/i18n/ru.json" as RU
+    artifact "assets/i18n/en.json" as EN
+    artifact ".htaccess\n(HTTPS redirect, 404 page)" as HT
+  }
+}
+
+component "Visitor's email app" as MAILAPP
+
+HTML --> CSS : styles
+NF --> CSS : styles
+HTML --> I18N : loads
+HTML --> MAIN : loads
+NF --> I18N : loads
+I18N --> KK : fetch
+I18N --> RU : fetch
+I18N --> EN : fetch
+I18N --> LS : read / write lang
+MAIN --> I18N : asks for translated\nvalidation messages
+MAIN --> MAILAPP : mailto: link
+HT ..> NF : ErrorDocument 404
+@enduml

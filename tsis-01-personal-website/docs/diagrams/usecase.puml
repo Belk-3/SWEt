@@ -1,0 +1,36 @@
+@startuml usecase
+' Use-case diagram for the personal website
+left to right direction
+skinparam packageStyle rectangle
+
+actor Visitor
+actor "Teacher" as Teacher
+actor "Recruiter" as Recruiter
+actor "Email app" as Mail <<external>>
+actor "GitHub" as GitHub <<external>>
+
+Teacher --|> Visitor
+Recruiter --|> Visitor
+
+rectangle "bekzhanm.freedev.app" {
+  usecase "Switch language\n(KK / RU / EN)" as UC1
+  usecase "Read education\nand subjects" as UC2
+  usecase "Browse activities\nand plans" as UC3
+  usecase "Open a project\nrepository" as UC4
+  usecase "Send a message\nthrough the form" as UC5
+  usecase "Validate form input" as UC6
+  usecase "Read privacy\nstatement" as UC7
+  usecase "Navigate with\nmobile menu" as UC8
+}
+
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+Visitor --> UC4
+Visitor --> UC5
+Visitor --> UC7
+Visitor --> UC8
+UC5 ..> UC6 : <<include>>
+UC4 --> GitHub
+UC5 --> Mail
+@enduml
