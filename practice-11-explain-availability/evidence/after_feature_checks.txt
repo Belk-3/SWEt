@@ -22,7 +22,7 @@ EXIT 0
 > eslint .
 
 
-C:\Users\User\Docs\mlINzphY\FrKBTU\3year1stPage\CSCI2208 Software Engineering\Practices\Practice 11 - Explain Availability\work\final\project\src\components\DayTimeline.tsx
+[local path]\Practice 11 - Explain Availability\work\final\project\src\components\DayTimeline.tsx
   9:7  error  'DAY_START' is assigned a value but never used  @typescript-eslint/no-unused-vars
 
 ✖ 1 problem (1 error, 0 warnings)
